@@ -16,7 +16,8 @@ class SimpleAuto : LinearOpMode() {
 
         // Initialize mechanisms
         val intake = Intake(hardwareMap)
-        val flywheel = Flywheel(hardwareMap)
+        val flywheel = flywheel(hardwareMap)
+        val flywheel2 = flywheel(hardwareMap)
         val gate = Gate(hardwareMap)
 
         waitForStart()
@@ -25,6 +26,7 @@ class SimpleAuto : LinearOpMode() {
             // --- 1. START INTAKE & FLYWHEEL ---
             intake.power = 0.8
             flywheel.power = 0.98
+            flywheel2.power = 0.98
             intake.write()
             flywheel.write()
 
@@ -51,6 +53,7 @@ class SimpleAuto : LinearOpMode() {
             // --- 4. STOP MECHANISMS & CLOSE GATE ---
             intake.power = 0.0
             flywheel.power = 0.0
+            flywheel2.power = 0.0
             intake.write()
             flywheel.write()
             gate.goHome()
