@@ -25,7 +25,8 @@ class FieldCentric : LinearOpMode() {
         val backRight = wwwrapper(hardwareMap, "bR", DcMotorSimple.Direction.FORWARD, DcMotor.ZeroPowerBehavior.BRAKE)
 
         val intake = Intake(hardwareMap)
-        val flywheel = Flywheel(hardwareMap)
+        val flywheel = flywheel(hardwareMap)
+        val flywheel2 = flywheel2(hardwareMap)
         val gate = Gate(hardwareMap)
         val radius = Radius(hardwareMap)
         val indicator = Indicator(hardwareMap)
@@ -80,8 +81,10 @@ class FieldCentric : LinearOpMode() {
 
             if (gamepad1.right_bumper) {
                 flywheel.targetRpm = 4500.0
+                flywheel2.targetRpm = 4500.0
             } else {
                 flywheel.targetRpm = 0.0
+                flywheel2.targetRpm = 0.0
             }
 
             if (gamepad1.left_bumper) {
