@@ -5,6 +5,12 @@ repositories {
     google() // Needed for androidx
 }
 
+configurations.configureEach {
+    resolutionStrategy {
+        force 'androidx.core:core:1.13.1', 'androidx.core:core-ktx:1.13.1'
+    }
+}
+
 dependencies {
     implementation 'org.firstinspires.ftc:Inspection:12.0.0'
     implementation 'org.firstinspires.ftc:Blocks:12.0.0'
@@ -16,7 +22,6 @@ dependencies {
     implementation 'org.firstinspires.ftc:Vision:12.0.0'
     implementation 'androidx.appcompat:appcompat:1.2.0'
     implementation 'com.acmerobotics.dashboard:dashboard:0.6.0'
-
 
     implementation 'com.pedropathing:revhub:3.0.2'
     implementation 'com.pedropathing:tuning:1.0.3'
