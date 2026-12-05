@@ -14,10 +14,8 @@ class flywheel(hardwareMap: HardwareMap) {
     var ticksPerRev: Double = 28.0
     var maxRpm: Double = 6000.0
 
-    /** Target RPM for velocity-controlled flywheel */
     var targetRpm: Double = 0.0
 
-    // Only P and F are needed now!
     var kP: Double = 0.0003
 
     private var lastTime = timer.seconds()

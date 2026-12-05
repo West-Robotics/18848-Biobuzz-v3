@@ -26,7 +26,6 @@ class FieldCentric : LinearOpMode() {
 
         val intake = Intake(hardwareMap)
         val flywheel = flywheel(hardwareMap)
-        val flywheel2 = flywheel2(hardwareMap)
         val gate = Gate(hardwareMap)
         val radius = Radius(hardwareMap)
         val indicator = Indicator(hardwareMap)
