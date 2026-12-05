@@ -29,6 +29,7 @@ class FieldCentric : LinearOpMode() {
         val gate = Gate(hardwareMap)
         val radius = Radius(hardwareMap)
         val indicator = Indicator(hardwareMap)
+        val flywheel2 = Flywheel2(hardwareMap)
 
         val pinpoint = hardwareMap.get(GoBildaPinpointDriver::class.java, "pinpoint")
         pinpoint.recalibrateIMU()
@@ -80,8 +81,10 @@ class FieldCentric : LinearOpMode() {
 
             if (gamepad1.right_bumper) {
                 flywheel.targetRpm = 4500.0
+                flywheel2.targetRpm = 4500.0
             } else {
                 flywheel.targetRpm = 0.0
+                flywheel2.targetRpm = 0.0
             }
 
             if (gamepad1.left_bumper) {
@@ -90,7 +93,6 @@ class FieldCentric : LinearOpMode() {
                 gate.goHome()
             }
 
-            // D-Pad controls both Radius servo angles and Indicator LED colors
             if (gamepad1.dpad_up) {
                 radius.pollen()
                 indicator.setPollenColor()
@@ -105,6 +107,7 @@ class FieldCentric : LinearOpMode() {
             backRight.write()
             intake.write()
             flywheel.write()
+            flywheel2.write()
             gate.write()
             radius.write()
             indicator.write()
