@@ -18,7 +18,8 @@ class FILET : LinearOpMode() {
         val backRight = wwwrapper(hardwareMap, "bR", DcMotorSimple.Direction.FORWARD, DcMotor.ZeroPowerBehavior.BRAKE)
 
         val intake = Intake(hardwareMap)
-        val flywheel = Flywheel(hardwareMap)
+        val flywheel = flywheel(hardwareMap)
+        val flywheel2 = flywheel2(hardwareMap)
         val gate = Gate(hardwareMap)
 
         waitForStart()

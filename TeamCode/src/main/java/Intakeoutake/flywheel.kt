@@ -6,7 +6,7 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple
 import com.qualcomm.robotcore.hardware.HardwareMap
 import com.qualcomm.robotcore.util.ElapsedTime
 
-class Flywheel(hardwareMap: HardwareMap) {
+class flywheel(hardwareMap: HardwareMap) {
 
     private val motor: DcMotorEx = hardwareMap.get(DcMotorEx::class.java, "flywheel")
     private val timer = ElapsedTime()

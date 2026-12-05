@@ -6,6 +6,7 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple
 import com.qualcomm.robotcore.hardware.HardwareMap
 import com.qualcomm.robotcore.util.ElapsedTime
 
+
 class Flywheel2(hardwareMap: HardwareMap) {
 
     private val motor: DcMotorEx = hardwareMap.get(DcMotorEx::class.java, "flywheel2")
@@ -14,10 +15,8 @@ class Flywheel2(hardwareMap: HardwareMap) {
     var ticksPerRev: Double = 28.0
     var maxRpm: Double = 6000.0
 
-    /** Target RPM for velocity-controlled flywheel */
     var targetRpm: Double = 0.0
 
-    // Only P and F are needed now!
     var kP: Double = 0.0003
 
     private var lastTime = timer.seconds()

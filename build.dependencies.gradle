@@ -5,11 +5,6 @@ repositories {
     google() // Needed for androidx
 }
 
-configurations.configureEach {
-    resolutionStrategy {
-        force 'androidx.core:core:1.13.1', 'androidx.core:core-ktx:1.13.1'
-    }
-}
 
 dependencies {
     implementation 'org.firstinspires.ftc:Inspection:12.0.0'
