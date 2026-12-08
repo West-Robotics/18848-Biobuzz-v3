@@ -8,9 +8,9 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 public class Constants {
     public static MecanumConfig drivetrainConfig = new MecanumConfig(c -> {
         c.frontLeftName.set("fL");
-        c.frontRightName.set("bR");
-        c.backLeftName.set("bL");
         c.backRightName.set("fR");
+        c.backLeftName.set("bL");
+        c.frontRightName.set("bR");
         c.frontLeftDirection.set(DcMotorSimple.Direction.REVERSE);
         c.frontRightDirection.set(DcMotorSimple.Direction.FORWARD);
         c.backLeftDirection.set(DcMotorSimple.Direction.REVERSE);
