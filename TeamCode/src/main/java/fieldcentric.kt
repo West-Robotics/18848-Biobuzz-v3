@@ -31,6 +31,10 @@ class FieldCentric : LinearOpMode() {
         val indicator = Indicator(hardwareMap)
         val flywheel2 = Flywheel2(hardwareMap)
 
+        val pollenRpm = 4500.0
+        val nectarRpm = 3500.0
+        var selectedFlywheelRpm = pollenRpm
+
         val pinpoint = hardwareMap.get(GoBildaPinpointDriver::class.java, "pinpoint")
         pinpoint.recalibrateIMU()
         pinpoint.resetPosAndIMU()
@@ -79,9 +83,19 @@ class FieldCentric : LinearOpMode() {
             val outtakePower = if (gamepad1.cross) 1.0 else 0.0
             intake.power = gamepad1.right_trigger.toDouble() - outtakePower
 
+            if (gamepad1.dpad_up) {
+                radius.pollen()
+                indicator.setPollenColor()
+                selectedFlywheelRpm = pollenRpm
+            } else if (gamepad1.dpad_down) {
+                radius.nectar()
+                indicator.setNectarColor()
+                selectedFlywheelRpm = nectarRpm
+            }
+
             if (gamepad1.right_bumper) {
-                flywheel.targetRpm = 4500.0
-                flywheel2.targetRpm = 4500.0
+                flywheel.targetRpm = selectedFlywheelRpm
+                flywheel2.targetRpm = selectedFlywheelRpm
             } else {
                 flywheel.targetRpm = 0.0
                 flywheel2.targetRpm = 0.0
@@ -91,14 +105,6 @@ class FieldCentric : LinearOpMode() {
                 gate.goTarget()
             } else {
                 gate.goHome()
-            }
-
-            if (gamepad1.dpad_up) {
-                radius.pollen()
-                indicator.setPollenColor()
-            } else if (gamepad1.dpad_down) {
-                radius.nectar()
-                indicator.setNectarColor()
             }
 
             frontLeft.write()
@@ -112,6 +118,7 @@ class FieldCentric : LinearOpMode() {
             radius.write()
             indicator.write()
 
+            telemetry.addData("Selected Flywheel RPM", "%.0f".format(selectedFlywheelRpm))
             telemetry.addData("Flywheel Target RPM", "%.0f".format(flywheel.targetRpm))
             telemetry.update()
         }
