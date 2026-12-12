@@ -31,7 +31,7 @@ class FieldCentric : LinearOpMode() {
         val indicator = Indicator(hardwareMap)
         val flywheel2 = Flywheel2(hardwareMap)
 
-        val pollenRpm = 4500.0
+        val pollenRpm = 3750.0
         val nectarRpm = 6000.0
         var selectedFlywheelRpm = pollenRpm
 

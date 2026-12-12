@@ -23,42 +23,7 @@ class SimpleAuto : LinearOpMode() {
         waitForStart()
 
         if (opModeIsActive()) {
-            // --- 1. START INTAKE & FLYWHEEL ---
-            intake.power = 0.8
-            flywheel.power = 0.98
-            flywheel2.power = 0.98
-            intake.write()
-            flywheel.write()
 
-            // --- 2. WAIT 5 SECONDS, THEN OPEN GATE ---
-            val startTime = runtime
-
-            // Sleep for 5 seconds while keeping the motors updated
-            while (opModeIsActive() && (runtime - startTime < 5.0)) {
-                intake.write()
-                flywheel.write()
-                sleep(50)
-            }
-
-            // Open the gate after 5 seconds while everything is still spinning
-            gate.goTarget()
-
-            // --- 3. FINISH THE REST OF THE 10-SECOND WINDOW ---
-            while (opModeIsActive() && (runtime - startTime < 10.0)) {
-                intake.write()
-                flywheel.write()
-                sleep(50)
-            }
-
-            // --- 4. STOP MECHANISMS & CLOSE GATE ---
-            intake.power = 0.0
-            flywheel.power = 0.0
-            flywheel2.power = 0.0
-            intake.write()
-            flywheel.write()
-            gate.goHome()
-
-            // --- 5. MOVE FORWARD ---
             frontLeft.effort = 0.3
             frontRight.effort = 0.3
             backLeft.effort = 0.3
