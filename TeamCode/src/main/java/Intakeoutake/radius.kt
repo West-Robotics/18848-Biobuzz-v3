@@ -7,7 +7,7 @@ import com.qualcomm.robotcore.hardware.ServoImplEx
 class Radius(hardwareMap: HardwareMap) {
     private val servo: ServoImplEx = hardwareMap.get(ServoImplEx::class.java, "radius")
 
-    var pollenPosition: Double = 0.6
+    var pollenPosition: Double = 0.44
     var nectarPosition: Double = 0.185
 
     init {

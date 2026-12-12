@@ -13,7 +13,7 @@ class Intake(hardwareMap: HardwareMap) {
         DcMotor.ZeroPowerBehavior.FLOAT
     )
 
-    private val maxSpeedLimit = 0.75
+    private val maxSpeedLimit = 1.0
 
     var power: Double
         get() = motor.effort

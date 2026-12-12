@@ -42,11 +42,11 @@ class ExampleAuto : OpMode() {
     private val pathScale = 1.5 // Multiplier to scale path distances
 
     private val startPose = poseFactory.of(56.579, 13.3265, 90.0)
-    private val target1Pose = scalePose(startPose, poseFactory.of(8.0614, 13.0728, 270.0), pathScale)
-    private val target2Pose = scalePose(startPose, poseFactory.of(8.868, 7.57, 270.0), pathScale)
+    private val target1Pose = scalePose(startPose, poseFactory.of(3.0614, 13.0728, 270.0), pathScale)
+    private val target2Pose = scalePose(startPose, poseFactory.of(3.868, 10.57, 270.0), pathScale)
     private val target3Pose = scalePose(startPose, poseFactory.of(56.2118, 13.4755, 90.0), pathScale)
     private val target4Pose = scalePose(startPose, poseFactory.of(13.9359, 46.1509, 180.0), pathScale)
-    private val target5Pose = scalePose(startPose, poseFactory.of(8.6115, 45.9396, 180.0), pathScale)
+    private val target5Pose = scalePose(startPose, poseFactory.of(11.6115, 45.9396, 180.0), pathScale)
     private val target6Pose = scalePose(startPose, poseFactory.of(13.1214, 45.881, 179.2552), pathScale)
     private val target7Pose = scalePose(startPose, poseFactory.of(9.3433, 106.6107, 180.0), pathScale)
 

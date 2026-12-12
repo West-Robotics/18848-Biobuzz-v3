@@ -36,18 +36,13 @@ class FieldCentric : LinearOpMode() {
         var selectedFlywheelRpm = pollenRpm
 
         val pinpoint = hardwareMap.get(GoBildaPinpointDriver::class.java, "pinpoint")
-        pinpoint.recalibrateIMU()
         pinpoint.resetPosAndIMU()
 
-        var targetHeading = pinpoint.heading
-        val kPHeading = 0.4
-
-        telemetry.addLine("Mebbe its working idk")
+        telemetry.addLine("FieldCentric Initialized")
         telemetry.update()
 
         waitForStart()
         pinpoint.resetPosAndIMU()
-        targetHeading = pinpoint.heading
 
         while (opModeIsActive()) {
 
@@ -55,28 +50,18 @@ class FieldCentric : LinearOpMode() {
 
             if (gamepad1.circle) {
                 pinpoint.resetPosAndIMU()
-                targetHeading = pinpoint.heading
             }
 
             val heading = pinpoint.heading
 
             val stickY = -gamepad1.left_stick_y.toDouble()
             val stickX = gamepad1.left_stick_x.toDouble()
-            val rawRx = gamepad1.right_stick_x.toDouble()
-
-            // Gyro Heading Lock (correct feedback direction & gentle gain)
-            var rx = rawRx
-            if (abs(rawRx) > 0.05) {
-                targetHeading = heading
-            } else if (abs(stickX) > 0.05 || abs(stickY) > 0.05) {
-                val headingError = AngleUnit.normalizeRadians(heading - targetHeading)
-                rx = (headingError * kPHeading).coerceIn(-0.3, 0.3)
-            }
+            val rx = gamepad1.right_stick_x.toDouble()
 
             val rotX = stickX * cos(heading) + stickY * sin(heading)
             val rotY = -stickX * sin(heading) + stickY * cos(heading)
 
-            val y = rotY * 0.8 * dir
+            val y = rotY * 1.1 * dir
             val x = rotX * dir
 
             val frontLeftPower = y + x + rx

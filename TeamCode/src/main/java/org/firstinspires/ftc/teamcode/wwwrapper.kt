@@ -16,7 +16,7 @@ class wwwrapper(
     private val eps: Double = 0.005,
     currentThresh: Double = 8.0
 ) {
-    private val motor = hardwareMap.get(DcMotorEx::class.java, name)
+    val motor: DcMotorEx = hardwareMap.get(DcMotorEx::class.java, name)
     private var lastWritten = Double.NaN
 
     var effort = 0.0
