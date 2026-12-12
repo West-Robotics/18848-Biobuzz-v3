@@ -5,7 +5,7 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode
 import com.qualcomm.robotcore.hardware.DcMotor
 import com.qualcomm.robotcore.hardware.DcMotorSimple
 
-@Autonomous(name = "Simple Auto")
+@Autonomous(name = "GO FORWARD 2 FOOT Auto")
 class SimpleAuto : LinearOpMode() {
 
     override fun runOpMode() {
