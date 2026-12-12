@@ -19,11 +19,12 @@ import org.firstinspires.ftc.teamcode.pedro.Constants
 @Autonomous(name = "Pedro Auto", group = "Autonomous")
 class ExampleAuto : OpMode() {
 
-    // Configurable Mechanism Settings & Timings
     private val pollenRpm = 4500.0
     private val intakePower = 0.8
-    private val spinUpTimeSec = 2.0
-    private val shootTimeSec = 3.0
+    private val spinUpTimeSec = 3.0  // Gate stays closed for 3s to let flywheels reach speed
+    private val shootTimeSec = 2.0   // Gate opens and intake spins for 2s to shoot
+    private val path2WaitTimeSec = 0.5 // Wait time after path 2 before starting path 3
+    private val path3WaitTimeSec = 0.5 // Wait time after path 3 before starting path 4
 
     private lateinit var follower: Follower
     private val stateTimer = ElapsedTime()
@@ -42,11 +43,12 @@ class ExampleAuto : OpMode() {
 
     private val startPose = poseFactory.of(56.579, 13.3265, 90.0)
     private val target1Pose = scalePose(startPose, poseFactory.of(8.0614, 13.0728, 270.0), pathScale)
-    private val target2Pose = scalePose(startPose, poseFactory.of(14.0628, 18.802, 270.0), pathScale)
-    private val target3Pose = scalePose(startPose, poseFactory.of(13.9359, 46.1509, 180.0), pathScale)
-    private val target4Pose = scalePose(startPose, poseFactory.of(8.6115, 45.9396, 180.0), pathScale)
-    private val target5Pose = scalePose(startPose, poseFactory.of(13.1214, 45.881, 179.2552), pathScale)
-    private val target6Pose = scalePose(startPose, poseFactory.of(9.3433, 106.6107, 180.0), pathScale)
+    private val target2Pose = scalePose(startPose, poseFactory.of(8.868, 7.57, 270.0), pathScale)
+    private val target3Pose = scalePose(startPose, poseFactory.of(56.2118, 13.4755, 90.0), pathScale)
+    private val target4Pose = scalePose(startPose, poseFactory.of(13.9359, 46.1509, 180.0), pathScale)
+    private val target5Pose = scalePose(startPose, poseFactory.of(8.6115, 45.9396, 180.0), pathScale)
+    private val target6Pose = scalePose(startPose, poseFactory.of(13.1214, 45.881, 179.2552), pathScale)
+    private val target7Pose = scalePose(startPose, poseFactory.of(9.3433, 106.6107, 180.0), pathScale)
 
     private fun scalePose(start: Pose, target: Pose, scale: Double): Pose {
         val dx = (target.x() - start.x()) * scale
@@ -61,21 +63,26 @@ class ExampleAuto : OpMode() {
     private lateinit var path4: Path
     private lateinit var path5: Path
     private lateinit var path6: Path
+    private lateinit var path7: Path
 
     // Autonomous States
     private enum class AutoState {
-        SHOOT_POLLEN,
-        STOP_MECHANISMS,
+        INITIAL_SPIN_UP,
+        INITIAL_SHOOT,
+        STOP_INITIAL_MECHANISMS,
         FOLLOW_PATH_1,
         FOLLOW_PATH_2,
+        WAIT_AFTER_PATH_2,
         FOLLOW_PATH_3,
+        WAIT_AFTER_PATH_3,
         FOLLOW_PATH_4,
         FOLLOW_PATH_5,
         FOLLOW_PATH_6,
+        FOLLOW_PATH_7,
         FINISHED
     }
 
-    private var currentState = AutoState.SHOOT_POLLEN
+    private var currentState = AutoState.INITIAL_SPIN_UP
 
     override fun init() {
         follower = Constants.create(hardwareMap)
@@ -93,8 +100,9 @@ class ExampleAuto : OpMode() {
         path2 = Paths.line(target1Pose, target2Pose).linear(target1Pose, target2Pose)
         path3 = Paths.line(target2Pose, target3Pose).linear(target2Pose, target3Pose)
         path4 = Paths.line(target3Pose, target4Pose).linear(target3Pose, target4Pose)
-        path5 = Paths.line(target4Pose, target5Pose).reverseTangent()
-        path6 = Paths.line(target5Pose, target6Pose).linear(target5Pose, target6Pose)
+        path5 = Paths.line(target4Pose, target5Pose).linear(target4Pose, target5Pose)
+        path6 = Paths.line(target5Pose, target6Pose).reverseTangent()
+        path7 = Paths.line(target6Pose, target7Pose).linear(target6Pose, target7Pose)
 
         telemetry.addLine("Pedro Auto Initialized")
         telemetry.update()
@@ -102,7 +110,7 @@ class ExampleAuto : OpMode() {
 
     override fun start() {
         stateTimer.reset()
-        currentState = AutoState.SHOOT_POLLEN
+        currentState = AutoState.INITIAL_SPIN_UP
 
         radius.pollen()
         indicator.setPollenColor()
@@ -112,22 +120,36 @@ class ExampleAuto : OpMode() {
         follower.update()
 
         when (currentState) {
-            AutoState.SHOOT_POLLEN -> {
+            AutoState.INITIAL_SPIN_UP -> {
+                // Flywheels spin up to 4500 RPM, gate stays CLOSED, intake OFF
                 flywheel1.targetRpm = pollenRpm
                 flywheel2.targetRpm = pollenRpm
-                intake.power = intakePower
+                intake.power = 0.0
+                gate.goHome()
 
+                // Wait 3 seconds for flywheels to get up to speed
                 if (stateTimer.seconds() >= spinUpTimeSec) {
-                    gate.goTarget()
-                }
-
-                if (stateTimer.seconds() >= (spinUpTimeSec + shootTimeSec)) {
-                    currentState = AutoState.STOP_MECHANISMS
+                    currentState = AutoState.INITIAL_SHOOT
                     stateTimer.reset()
                 }
             }
 
-            AutoState.STOP_MECHANISMS -> {
+            AutoState.INITIAL_SHOOT -> {
+                // Flywheels stay at 4500 RPM, intake spins UP, gate OPENS to shoot
+                flywheel1.targetRpm = pollenRpm
+                flywheel2.targetRpm = pollenRpm
+                intake.power = intakePower
+                gate.goTarget()
+
+                // Open & shoot for 2 seconds
+                if (stateTimer.seconds() >= shootTimeSec) {
+                    currentState = AutoState.STOP_INITIAL_MECHANISMS
+                    stateTimer.reset()
+                }
+            }
+
+            AutoState.STOP_INITIAL_MECHANISMS -> {
+                // Stop flywheels & intake, CLOSE gate again
                 intake.power = 0.0
                 flywheel1.targetRpm = 0.0
                 flywheel2.targetRpm = 0.0
@@ -139,6 +161,10 @@ class ExampleAuto : OpMode() {
             }
 
             AutoState.FOLLOW_PATH_1 -> {
+                // Gate CLOSED, intake OFF during path 1
+                gate.goHome()
+                intake.power = 0.0
+
                 if (!follower.isBusy()) {
                     follower.follow(path2)
                     currentState = AutoState.FOLLOW_PATH_2
@@ -146,20 +172,59 @@ class ExampleAuto : OpMode() {
             }
 
             AutoState.FOLLOW_PATH_2 -> {
+                // Gate CLOSED, intake SPINNING during path 2
+                gate.goHome()
+                intake.power = intakePower
+
                 if (!follower.isBusy()) {
+                    stateTimer.reset()
+                    currentState = AutoState.WAIT_AFTER_PATH_2
+                }
+            }
+
+            AutoState.WAIT_AFTER_PATH_2 -> {
+                // Gate CLOSED, intake SPINNING during 0.5s pause
+                gate.goHome()
+                intake.power = intakePower
+
+                if (stateTimer.seconds() >= path2WaitTimeSec) {
                     follower.follow(path3)
                     currentState = AutoState.FOLLOW_PATH_3
                 }
             }
 
             AutoState.FOLLOW_PATH_3 -> {
+                // Gate CLOSED, intake SPINNING during path 3
+                gate.goHome()
+                intake.power = intakePower
+
                 if (!follower.isBusy()) {
+                    intake.power = 0.0
+                    stateTimer.reset()
+                    currentState = AutoState.WAIT_AFTER_PATH_3
+                }
+            }
+
+            AutoState.WAIT_AFTER_PATH_3 -> {
+                // Pause 0.5s after path 3: Gate CLOSED, Intake OFF, Flywheels OFF
+                gate.goHome()
+                intake.power = 0.0
+                flywheel1.targetRpm = 0.0
+                flywheel2.targetRpm = 0.0
+
+                if (stateTimer.seconds() >= path3WaitTimeSec) {
                     follower.follow(path4)
                     currentState = AutoState.FOLLOW_PATH_4
                 }
             }
 
             AutoState.FOLLOW_PATH_4 -> {
+                // Path 4: Flywheel OFF, Gate CLOSED, Intake OFF
+                gate.goHome()
+                intake.power = 0.0
+                flywheel1.targetRpm = 0.0
+                flywheel2.targetRpm = 0.0
+
                 if (!follower.isBusy()) {
                     follower.follow(path5)
                     currentState = AutoState.FOLLOW_PATH_5
@@ -167,6 +232,12 @@ class ExampleAuto : OpMode() {
             }
 
             AutoState.FOLLOW_PATH_5 -> {
+                // Path 5: Flywheel OFF, Gate CLOSED, Intake ON
+                gate.goHome()
+                intake.power = intakePower
+                flywheel1.targetRpm = 0.0
+                flywheel2.targetRpm = 0.0
+
                 if (!follower.isBusy()) {
                     follower.follow(path6)
                     currentState = AutoState.FOLLOW_PATH_6
@@ -174,12 +245,36 @@ class ExampleAuto : OpMode() {
             }
 
             AutoState.FOLLOW_PATH_6 -> {
+                // Path 6: Flywheel OFF, Gate CLOSED, Intake ON
+                gate.goHome()
+                intake.power = intakePower
+                flywheel1.targetRpm = 0.0
+                flywheel2.targetRpm = 0.0
+
+                if (!follower.isBusy()) {
+                    intake.power = 0.0
+                    follower.follow(path7)
+                    currentState = AutoState.FOLLOW_PATH_7
+                }
+            }
+
+            AutoState.FOLLOW_PATH_7 -> {
+                // Path 7: Everything OFF, Gate CLOSED
+                gate.goHome()
+                intake.power = 0.0
+                flywheel1.targetRpm = 0.0
+                flywheel2.targetRpm = 0.0
+
                 if (!follower.isBusy()) {
                     currentState = AutoState.FINISHED
                 }
             }
 
             AutoState.FINISHED -> {
+                gate.goHome()
+                intake.power = 0.0
+                flywheel1.targetRpm = 0.0
+                flywheel2.targetRpm = 0.0
             }
         }
 
