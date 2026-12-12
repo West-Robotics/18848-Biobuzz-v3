@@ -1,6 +1,7 @@
 package auto
 
 import com.pedropathing.api.Paths
+import com.pedropathing.api.PoseFactory
 import com.pedropathing.follower.Follower
 import com.pedropathing.math.Pose
 import com.pedropathing.paths.Path
@@ -18,11 +19,11 @@ import org.firstinspires.ftc.teamcode.pedro.Constants
 @Autonomous(name = "Pedro Auto", group = "Autonomous")
 class ExampleAuto : OpMode() {
 
-    // Configurable Mechanism Settings & Timings (Adjust these as needed!)
+    // Configurable Mechanism Settings & Timings
     private val pollenRpm = 4500.0
     private val intakePower = 0.8
-    private val spinUpTimeSec = 2.0  // Time to spin flywheels before opening gate
-    private val shootTimeSec = 3.0   // Time gate stays open to shoot
+    private val spinUpTimeSec = 2.0
+    private val shootTimeSec = 3.0
 
     private lateinit var follower: Follower
     private val stateTimer = ElapsedTime()
@@ -35,18 +36,42 @@ class ExampleAuto : OpMode() {
     private lateinit var radius: Radius
     private lateinit var indicator: Indicator
 
-    // Field Coordinates / Poses (Inches from start pose (0,0))
-    private val startPose = Pose(0.0, 0.0, Math.toRadians(0.0))
-    private val driveTargetPose = Pose(24.0, 0.0, Math.toRadians(0.0)) // Replace with coordinates from visualizer
+    private val poseFactory = PoseFactory.degrees()
+
+    private val pathScale = 1.5 // Multiplier to scale path distances
+
+    private val startPose = poseFactory.of(56.579, 13.3265, 90.0)
+    private val target1Pose = scalePose(startPose, poseFactory.of(8.0614, 13.0728, 270.0), pathScale)
+    private val target2Pose = scalePose(startPose, poseFactory.of(14.0628, 18.802, 270.0), pathScale)
+    private val target3Pose = scalePose(startPose, poseFactory.of(13.9359, 46.1509, 180.0), pathScale)
+    private val target4Pose = scalePose(startPose, poseFactory.of(8.6115, 45.9396, 180.0), pathScale)
+    private val target5Pose = scalePose(startPose, poseFactory.of(13.1214, 45.881, 179.2552), pathScale)
+    private val target6Pose = scalePose(startPose, poseFactory.of(9.3433, 106.6107, 180.0), pathScale)
+
+    private fun scalePose(start: Pose, target: Pose, scale: Double): Pose {
+        val dx = (target.x() - start.x()) * scale
+        val dy = (target.y() - start.y()) * scale
+        return poseFactory.of(start.x() + dx, start.y() + dy, Math.toDegrees(target.heading()))
+    }
 
     // Paths
-    private lateinit var drivePath: Path
+    private lateinit var path1: Path
+    private lateinit var path2: Path
+    private lateinit var path3: Path
+    private lateinit var path4: Path
+    private lateinit var path5: Path
+    private lateinit var path6: Path
 
     // Autonomous States
     private enum class AutoState {
         SHOOT_POLLEN,
         STOP_MECHANISMS,
-        DRIVE_PATH,
+        FOLLOW_PATH_1,
+        FOLLOW_PATH_2,
+        FOLLOW_PATH_3,
+        FOLLOW_PATH_4,
+        FOLLOW_PATH_5,
+        FOLLOW_PATH_6,
         FINISHED
     }
 
@@ -63,8 +88,13 @@ class ExampleAuto : OpMode() {
         radius = Radius(hardwareMap)
         indicator = Indicator(hardwareMap)
 
-        // Build line path (or curves generated from the Pedro Path Visualizer)
-        drivePath = Paths.line(startPose, driveTargetPose)
+        // Build Paths using Pedro Pathing API with heading interpolators
+        path1 = Paths.line(startPose, target1Pose).linear(startPose, target1Pose)
+        path2 = Paths.line(target1Pose, target2Pose).linear(target1Pose, target2Pose)
+        path3 = Paths.line(target2Pose, target3Pose).linear(target2Pose, target3Pose)
+        path4 = Paths.line(target3Pose, target4Pose).linear(target3Pose, target4Pose)
+        path5 = Paths.line(target4Pose, target5Pose).reverseTangent()
+        path6 = Paths.line(target5Pose, target6Pose).linear(target5Pose, target6Pose)
 
         telemetry.addLine("Pedro Auto Initialized")
         telemetry.update()
@@ -74,7 +104,6 @@ class ExampleAuto : OpMode() {
         stateTimer.reset()
         currentState = AutoState.SHOOT_POLLEN
 
-        // Set arm to pollen position and set LED color
         radius.pollen()
         indicator.setPollenColor()
     }
@@ -84,17 +113,14 @@ class ExampleAuto : OpMode() {
 
         when (currentState) {
             AutoState.SHOOT_POLLEN -> {
-                // Spin up flywheels to pollen speed (4500 RPM) & run intake
                 flywheel1.targetRpm = pollenRpm
                 flywheel2.targetRpm = pollenRpm
                 intake.power = intakePower
 
-                // Once flywheels spin up, open gate to release game elements
                 if (stateTimer.seconds() >= spinUpTimeSec) {
                     gate.goTarget()
                 }
 
-                // After total shooting time is complete, stop mechanisms
                 if (stateTimer.seconds() >= (spinUpTimeSec + shootTimeSec)) {
                     currentState = AutoState.STOP_MECHANISMS
                     stateTimer.reset()
@@ -107,24 +133,56 @@ class ExampleAuto : OpMode() {
                 flywheel2.targetRpm = 0.0
                 gate.goHome()
 
-                // Start driving the Pedro Path
-                follower.follow(drivePath)
-                currentState = AutoState.DRIVE_PATH
+                // Start path 1
+                follower.follow(path1)
+                currentState = AutoState.FOLLOW_PATH_1
             }
 
-            AutoState.DRIVE_PATH -> {
-                // Wait for Pedro Pathing follower to finish driving
+            AutoState.FOLLOW_PATH_1 -> {
+                if (!follower.isBusy()) {
+                    follower.follow(path2)
+                    currentState = AutoState.FOLLOW_PATH_2
+                }
+            }
+
+            AutoState.FOLLOW_PATH_2 -> {
+                if (!follower.isBusy()) {
+                    follower.follow(path3)
+                    currentState = AutoState.FOLLOW_PATH_3
+                }
+            }
+
+            AutoState.FOLLOW_PATH_3 -> {
+                if (!follower.isBusy()) {
+                    follower.follow(path4)
+                    currentState = AutoState.FOLLOW_PATH_4
+                }
+            }
+
+            AutoState.FOLLOW_PATH_4 -> {
+                if (!follower.isBusy()) {
+                    follower.follow(path5)
+                    currentState = AutoState.FOLLOW_PATH_5
+                }
+            }
+
+            AutoState.FOLLOW_PATH_5 -> {
+                if (!follower.isBusy()) {
+                    follower.follow(path6)
+                    currentState = AutoState.FOLLOW_PATH_6
+                }
+            }
+
+            AutoState.FOLLOW_PATH_6 -> {
                 if (!follower.isBusy()) {
                     currentState = AutoState.FINISHED
                 }
             }
 
             AutoState.FINISHED -> {
-                // Auto sequence complete
             }
         }
 
-        // Update mechanisms
         intake.write()
         flywheel1.write()
         flywheel2.write()
@@ -132,7 +190,6 @@ class ExampleAuto : OpMode() {
         radius.write()
         indicator.write()
 
-        // Telemetry
         val currentPose = follower.localizer.state().pose()
         telemetry.addData("Auto State", currentState)
         telemetry.addData("Robot X", "%.2f".format(currentPose.x()))
