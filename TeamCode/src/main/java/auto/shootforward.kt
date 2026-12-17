@@ -5,8 +5,8 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode
 import com.qualcomm.robotcore.hardware.DcMotor
 import com.qualcomm.robotcore.hardware.DcMotorSimple
 
-@Autonomous(name = "Simple Auto")
-class Simple_auto : LinearOpMode() {
+@Autonomous(name = "shootthengoforward")
+class shootforward_auto : LinearOpMode() {
 
     private fun sleepWithWrite(durationMs: Long, flywheel: flywheel, flywheel2: flywheel, intake: Intake, gate: Gate) {
         val startTime = runtime
