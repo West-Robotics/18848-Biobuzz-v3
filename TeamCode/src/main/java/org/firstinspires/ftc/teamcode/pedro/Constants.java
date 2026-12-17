@@ -63,12 +63,14 @@ public class Constants {
                 c.maxAchievableStrafeVelocity.set(99.65132608195549);
                 c.naturalForwardDeceleration.set(86.64154289491553);
                 c.naturalStrafeDeceleration.set(41.00820554102886);
+
+                c.maxPathSpeed.set(15.0);
             });
 
     public static Follower create(HardwareMap h) {
         return new Follower(
                 new PinpointLocalizer(h, localizerConfig),
-                new PerpendicularMecanum(h, drivetrainConfig),
+                new Mecanum(h, drivetrainConfig),
                 new Foresight(foresightConfig)
         );
     }

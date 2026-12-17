@@ -3,6 +3,7 @@ package auto
 import com.pedropathing.api.Paths
 import com.pedropathing.api.PoseFactory
 import com.pedropathing.follower.Follower
+import com.pedropathing.math.Pose
 import com.pedropathing.paths.Path
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous
 import com.qualcomm.robotcore.eventloop.opmode.OpMode
@@ -15,15 +16,15 @@ import org.firstinspires.ftc.teamcode.Radius
 import org.firstinspires.ftc.teamcode.flywheel
 import org.firstinspires.ftc.teamcode.pedro.Constants
 
-@Autonomous(name = "Cooked Auto", group = "Autonomous")
-class CookedAuto : OpMode() {
+@Autonomous(name = "Pedro Auto", group = "Autonomous")
+class ExampleAuto : OpMode() {
 
     private val pollenRpm = 4500.0
     private val intakePower = 0.8
     private val spinUpTimeSec = 3.0
     private val shootTimeSec = 2.0
     private val path2WaitTimeSec = 0.5
-    private val path3WaitTimeSec = 0.5
+    private val path3WaitTimeSec = 0.5 
 
     private lateinit var follower: Follower
     private val stateTimer = ElapsedTime()
@@ -38,17 +39,25 @@ class CookedAuto : OpMode() {
 
     private val poseFactory = PoseFactory.degrees()
 
+    private val pathScale = 1.5
+
     private val startPose = poseFactory.of(57.7369, 8.8106, 90.0)
-    private val target1Pose = poseFactory.of(57.9685, 12.957, 90.0)
-    private val target2Pose = poseFactory.of(15.0271, 12.9883, 270.0)
-    private val target3Pose = poseFactory.of(8.868, 7.57, 270.0)
-    private val target4Pose = poseFactory.of(15.105, 13.3597, 270.0)
-    private val target5Pose = poseFactory.of(57.9025, 13.0756, 90.0)
-    private val target6Pose = poseFactory.of(57.9533, 8.4554, 90.0)
-    private val target7Pose = poseFactory.of(13.9359, 46.1509, 180.0)
-    private val target8Pose = poseFactory.of(11.2747, 46.1712, 180.0)
-    private val target9Pose = poseFactory.of(14.7425, 46.46, -175.2401)
-    private val target10Pose = poseFactory.of(11.0802, 97.2314, 180.0)
+    private val target1Pose = scalePose(startPose, poseFactory.of(57.9685, 12.957, 90.0), pathScale)
+    private val target2Pose = scalePose(startPose, poseFactory.of(15.0271, 12.9883, 0.0), pathScale)
+    private val target3Pose = scalePose(startPose, poseFactory.of(8.868, 7.57, 270.0), pathScale)
+    private val target4Pose = scalePose(startPose, poseFactory.of(15.105, 13.3597, 270.0), pathScale)
+    private val target5Pose = scalePose(startPose, poseFactory.of(57.9025, 13.0756, 90.0), pathScale)
+    private val target6Pose = scalePose(startPose, poseFactory.of(57.9533, 8.4554, 90.0), pathScale)
+    private val target7Pose = scalePose(startPose, poseFactory.of(13.9359, 46.1509, 180.0), pathScale)
+    private val target8Pose = scalePose(startPose, poseFactory.of(11.2747, 46.1712, 180.0), pathScale)
+    private val target9Pose = scalePose(startPose, poseFactory.of(14.7425, 46.46, -175.2401), pathScale)
+    private val target10Pose = scalePose(startPose, poseFactory.of(11.0802, 97.2314, 180.0), pathScale)
+
+    private fun scalePose(start: Pose, target: Pose, scale: Double): Pose {
+        val dx = (target.x() - start.x()) * scale
+        val dy = (target.y() - start.y()) * scale
+        return poseFactory.of(start.x() + dx, start.y() + dy, Math.toDegrees(target.heading()))
+    }
 
     // Paths
     private lateinit var path1: Path
@@ -163,7 +172,6 @@ class CookedAuto : OpMode() {
 
                 // Start path 1
                 follower.follow(path1)
-                stateTimer.reset()
                 currentState = AutoState.FOLLOW_PATH_1
             }
 
@@ -172,9 +180,8 @@ class CookedAuto : OpMode() {
                 gate.goHome()
                 intake.power = 0.0
 
-                if (stateTimer.seconds() > 0.25 && !follower.isBusy()) {
+                if (!follower.isBusy()) {
                     follower.follow(path2)
-                    stateTimer.reset()
                     currentState = AutoState.FOLLOW_PATH_2
                 }
             }
@@ -184,7 +191,7 @@ class CookedAuto : OpMode() {
                 gate.goHome()
                 intake.power = intakePower
 
-                if (stateTimer.seconds() > 0.25 && !follower.isBusy()) {
+                if (!follower.isBusy()) {
                     stateTimer.reset()
                     currentState = AutoState.WAIT_AFTER_PATH_2
                 }
@@ -197,7 +204,6 @@ class CookedAuto : OpMode() {
 
                 if (stateTimer.seconds() >= path2WaitTimeSec) {
                     follower.follow(path3)
-                    stateTimer.reset()
                     currentState = AutoState.FOLLOW_PATH_3
                 }
             }
@@ -207,7 +213,7 @@ class CookedAuto : OpMode() {
                 gate.goHome()
                 intake.power = intakePower
 
-                if (stateTimer.seconds() > 0.25 && !follower.isBusy()) {
+                if (!follower.isBusy()) {
                     stateTimer.reset()
                     currentState = AutoState.WAIT_AFTER_PATH_3
                 }
@@ -223,7 +229,6 @@ class CookedAuto : OpMode() {
                 if (stateTimer.seconds() >= path3WaitTimeSec) {
                     intake.power = 0.0
                     follower.follow(path4)
-                    stateTimer.reset()
                     currentState = AutoState.FOLLOW_PATH_4
                 }
             }
@@ -235,9 +240,8 @@ class CookedAuto : OpMode() {
                 flywheel1.targetRpm = 0.0
                 flywheel2.targetRpm = 0.0
 
-                if (stateTimer.seconds() > 0.25 && !follower.isBusy()) {
+                if (!follower.isBusy()) {
                     follower.follow(path5)
-                    stateTimer.reset()
                     currentState = AutoState.FOLLOW_PATH_5
                 }
             }
@@ -249,9 +253,8 @@ class CookedAuto : OpMode() {
                 flywheel1.targetRpm = 0.0
                 flywheel2.targetRpm = 0.0
 
-                if (stateTimer.seconds() > 0.25 && !follower.isBusy()) {
+                if (!follower.isBusy()) {
                     follower.follow(path6)
-                    stateTimer.reset()
                     currentState = AutoState.FOLLOW_PATH_6
                 }
             }
@@ -263,7 +266,7 @@ class CookedAuto : OpMode() {
                 flywheel1.targetRpm = 0.0
                 flywheel2.targetRpm = 0.0
 
-                if (stateTimer.seconds() > 0.25 && !follower.isBusy()) {
+                if (!follower.isBusy()) {
                     intake.power = 0.0
                     stateTimer.reset()
                     currentState = AutoState.SECOND_SPIN_UP
@@ -305,7 +308,6 @@ class CookedAuto : OpMode() {
 
                 // Start path 7
                 follower.follow(path7)
-                stateTimer.reset()
                 currentState = AutoState.FOLLOW_PATH_7
             }
 
@@ -316,9 +318,8 @@ class CookedAuto : OpMode() {
                 flywheel1.targetRpm = 0.0
                 flywheel2.targetRpm = 0.0
 
-                if (stateTimer.seconds() > 0.25 && !follower.isBusy()) {
+                if (!follower.isBusy()) {
                     follower.follow(path8)
-                    stateTimer.reset()
                     currentState = AutoState.FOLLOW_PATH_8
                 }
             }
@@ -329,9 +330,8 @@ class CookedAuto : OpMode() {
                 flywheel1.targetRpm = 0.0
                 flywheel2.targetRpm = 0.0
 
-                if (stateTimer.seconds() > 0.25 && !follower.isBusy()) {
+                if (!follower.isBusy()) {
                     follower.follow(path9)
-                    stateTimer.reset()
                     currentState = AutoState.FOLLOW_PATH_9
                 }
             }
@@ -342,9 +342,8 @@ class CookedAuto : OpMode() {
                 flywheel1.targetRpm = 0.0
                 flywheel2.targetRpm = 0.0
 
-                if (stateTimer.seconds() > 0.25 && !follower.isBusy()) {
+                if (!follower.isBusy()) {
                     follower.follow(path10)
-                    stateTimer.reset()
                     currentState = AutoState.FOLLOW_PATH_10
                 }
             }
@@ -355,7 +354,7 @@ class CookedAuto : OpMode() {
                 flywheel1.targetRpm = 0.0
                 flywheel2.targetRpm = 0.0
 
-                if (stateTimer.seconds() > 0.25 && !follower.isBusy()) {
+                if (!follower.isBusy()) {
                     currentState = AutoState.FINISHED
                 }
             }
