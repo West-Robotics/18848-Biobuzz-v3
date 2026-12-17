@@ -8,25 +8,25 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import java.util.Map;
 
-public class PerpendicularMecanum implements Drivetrain {
+public class RotatedMecanum implements Drivetrain {
     private final Mecanum underlyingMecanum;
 
-    public PerpendicularMecanum(HardwareMap hardwareMap, MecanumConfig config) {
+    public RotatedMecanum(HardwareMap hardwareMap, MecanumConfig config) {
         this.underlyingMecanum = new Mecanum(hardwareMap, config);
     }
 
     @Override
     public void drive(DrivePowers powers, boolean manual) {
-        // Swap forward and strafe for perpendicular wheel mounting
-        DrivePowers swappedPowers = new DrivePowers(powers.strafe(), powers.forward(), powers.turn());
-        underlyingMecanum.drive(swappedPowers, manual);
+        // Swap forward and strafe for 90-degree sideways drivetrain mounting:
+        DrivePowers correctedPowers = new DrivePowers(powers.strafe(), powers.forward(), powers.turn());
+        underlyingMecanum.drive(correctedPowers, manual);
     }
 
     @Override
     public double maxScaling(DrivePowers target, DrivePowers current) {
-        DrivePowers swappedTarget = new DrivePowers(target.strafe(), target.forward(), target.turn());
-        DrivePowers swappedCurrent = new DrivePowers(current.strafe(), current.forward(), current.turn());
-        return underlyingMecanum.maxScaling(swappedTarget, swappedCurrent);
+        DrivePowers correctedTarget = new DrivePowers(target.strafe(), target.forward(), target.turn());
+        DrivePowers correctedCurrent = new DrivePowers(current.strafe(), current.forward(), current.turn());
+        return underlyingMecanum.maxScaling(correctedTarget, correctedCurrent);
     }
 
     @Override
