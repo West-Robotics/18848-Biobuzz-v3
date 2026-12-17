@@ -31,14 +31,23 @@ class FieldCentric : LinearOpMode() {
         val indicator = Indicator(hardwareMap)
         val flywheel2 = Flywheel2(hardwareMap)
 
+<<<<<<< HEAD
         val pollenRpm = 3900.0
         val nectarRpm = 6000.0
+=======
+        val pollenRpm = 4500.0
+        val nectarRpm = 3500.0
+>>>>>>> parent of 28db63a (jo)
         var selectedFlywheelRpm = pollenRpm
 
         val pinpoint = hardwareMap.get(GoBildaPinpointDriver::class.java, "pinpoint")
         pinpoint.resetPosAndIMU()
 
+<<<<<<< HEAD
         telemetry.addLine("FieldCentric Initialized")
+=======
+        telemetry.addLine("Mebbe its working idk")
+>>>>>>> parent of 28db63a (jo)
         telemetry.update()
 
         waitForStart()
@@ -118,7 +127,7 @@ class FieldCentric : LinearOpMode() {
             indicator.write()
 
             telemetry.addData("Selected Flywheel RPM", "%.0f".format(selectedFlywheelRpm))
-            telemetry.addData("Flywheel RPM(JK ts lowk inaccurate now)", "%.0f".format(flywheel.targetRpm))
+            telemetry.addData("Flywheel Target RPM", "%.0f".format(flywheel.targetRpm))
             telemetry.update()
         }
     }
