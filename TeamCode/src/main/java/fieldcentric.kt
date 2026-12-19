@@ -118,7 +118,6 @@ class FieldCentric : LinearOpMode() {
 
             telemetry.addData("Selected Flywheel RPM", "%.0f".format(selectedFlywheelRpm))
             telemetry.addData("Flywheel RPM", "%.0f".format(flywheel.targetRpm))
-            telemetry.addData("Heading (deg)", "%.1f".format(Math.toDegrees(heading)))
             telemetry.update()
         }
     }
