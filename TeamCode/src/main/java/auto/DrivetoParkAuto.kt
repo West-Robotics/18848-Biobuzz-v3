@@ -8,7 +8,7 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode
 import org.firstinspires.ftc.teamcode.pedro.Constants
 
-@Autonomous(name = "Pedro Simple Auto", group = "Autonomous")
+@Autonomous(name = "Drive Straight To Park Auto", group = "Autonomous")
 class DrivetoParkAuto : LinearOpMode() {
 
     private lateinit var follower: Follower
