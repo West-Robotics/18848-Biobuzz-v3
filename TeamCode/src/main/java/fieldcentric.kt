@@ -38,7 +38,7 @@ class FieldCentric : LinearOpMode() {
         val pinpoint = hardwareMap.get(GoBildaPinpointDriver::class.java, "pinpoint")
         pinpoint.resetPosAndIMU()
 
-        telemetry.addLine("Field Centric Initialized")
+        telemetry.addLine("PLEASE NO ERROR RAHHHHHH")
         telemetry.update()
 
         waitForStart()
