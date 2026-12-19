@@ -6,18 +6,15 @@ import com.qualcomm.robotcore.hardware.DcMotorEx
 import com.qualcomm.robotcore.hardware.DcMotorSimple.Direction
 import com.qualcomm.robotcore.hardware.HardwareMap
 import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit
-import kotlin.math.abs
 
 class wwwrapper(
     hardwareMap: HardwareMap,
     name: String,
     dir: Direction,
     zpb: ZeroPowerBehavior,
-    private val eps: Double = 0.005,
     currentThresh: Double = 8.0
 ) {
     val motor: DcMotorEx = hardwareMap.get(DcMotorEx::class.java, name)
-    private var lastWritten = Double.NaN
 
     var effort = 0.0
 
@@ -35,13 +32,6 @@ class wwwrapper(
     }
 
     fun write() {
-        val target = effort.coerceIn(-1.0, 1.0)
-        // always send an exact zero so the motor can fully stop
-        if (lastWritten.isNaN() || abs(target - lastWritten) > eps ||
-            (target == 0.0 && lastWritten != 0.0)
-        ) {
-            motor.power = target
-            lastWritten = target
-        }
+        motor.power = effort.coerceIn(-1.0, 1.0)
     }
 }

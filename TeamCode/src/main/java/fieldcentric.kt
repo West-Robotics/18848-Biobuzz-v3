@@ -31,52 +31,36 @@ class FieldCentric : LinearOpMode() {
         val indicator = Indicator(hardwareMap)
         val flywheel2 = Flywheel2(hardwareMap)
 
-        val pollenRpm = 4500.0
+        val pollenRpm = 4000.0
         val nectarRpm = 6000.0
         var selectedFlywheelRpm = pollenRpm
 
         val pinpoint = hardwareMap.get(GoBildaPinpointDriver::class.java, "pinpoint")
-        pinpoint.recalibrateIMU()
         pinpoint.resetPosAndIMU()
 
-        var targetHeading = pinpoint.heading
-        val kPHeading = 0.4
-
-        telemetry.addLine("Mebbe its working idk")
+        telemetry.addLine("Field Centric Initialized")
         telemetry.update()
 
         waitForStart()
-        pinpoint.resetPosAndIMU()
-        targetHeading = pinpoint.heading
 
         while (opModeIsActive()) {
 
             pinpoint.update()
 
-            if (gamepad1.circle) {
+            if (gamepad1.options || gamepad1.back) {
                 pinpoint.resetPosAndIMU()
-                targetHeading = pinpoint.heading
             }
 
             val heading = pinpoint.heading
 
             val stickY = -gamepad1.left_stick_y.toDouble()
             val stickX = gamepad1.left_stick_x.toDouble()
-            val rawRx = gamepad1.right_stick_x.toDouble()
-
-            // Gyro Heading Lock (correct feedback direction & gentle gain)
-            var rx = rawRx
-            if (abs(rawRx) > 0.05) {
-                targetHeading = heading
-            } else if (abs(stickX) > 0.05 || abs(stickY) > 0.05) {
-                val headingError = AngleUnit.normalizeRadians(heading - targetHeading)
-                rx = (headingError * kPHeading).coerceIn(-0.3, 0.3)
-            }
+            val rx = gamepad1.right_stick_x.toDouble()
 
             val rotX = stickX * cos(heading) + stickY * sin(heading)
             val rotY = -stickX * sin(heading) + stickY * cos(heading)
 
-            val y = rotY * 0.8 * dir
+            val y = rotY * 1.1 * dir
             val x = rotX * dir
 
             val frontLeftPower = y + x + rx
@@ -133,7 +117,8 @@ class FieldCentric : LinearOpMode() {
             indicator.write()
 
             telemetry.addData("Selected Flywheel RPM", "%.0f".format(selectedFlywheelRpm))
-            telemetry.addData("Flywheel RPM(JK ts lowk inaccurate now)", "%.0f".format(flywheel.targetRpm))
+            telemetry.addData("Flywheel RPM", "%.0f".format(flywheel.targetRpm))
+            telemetry.addData("Heading (deg)", "%.1f".format(Math.toDegrees(heading)))
             telemetry.update()
         }
     }
