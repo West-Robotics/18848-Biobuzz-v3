@@ -29,7 +29,7 @@ class DrivetoParkAuto : LinearOpMode() {
         path1 = Paths.line(start, path1Target).linear(start, path1Target)
         path2 = Paths.line(point2Start, point2Target).linear(point2Start, point2Target)
 
-        telemetry.addLine("Initialized. Ready to start.")
+        telemetry.addLine("Its go time son")
         telemetry.update()
 
         waitForStart()
